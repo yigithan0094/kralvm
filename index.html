@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0078d7">
+  <title>KralVM Desktop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main id="desktop">
+
+    <section id="desktop-icons">
+      <button class="desktop-icon" data-app="explorer">
+        <span>📁</span>
+        <small>Dosya Gezgini</small>
+      </button>
+
+      <button class="desktop-icon" data-app="browser">
+        <span>🌐</span>
+        <small>İnternet</small>
+      </button>
+
+      <button class="desktop-icon" data-app="settings">
+        <span>⚙️</span>
+        <small>Ayarlar</small>
+      </button>
+    </section>
+
+    <section id="windows"></section>
+
+    <nav id="taskbar">
+      <button id="start-button">⊞</button>
+      <button id="task-search">Ara</button>
+      <div id="taskbar-apps"></div>
+      <div id="clock">00:00</div>
+    </nav>
+
+    <section id="start-menu" hidden>
+      <h2>KralVM</h2>
+      <button data-app="explorer">📁 Dosya Gezgini</button>
+      <button data-app="browser">🌐 İnternet</button>
+      <button data-app="settings">⚙️ Ayarlar</button>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
