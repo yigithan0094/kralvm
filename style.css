@@ -1,0 +1,162 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  overflow: hidden;
+  background: #0878c9;
+}
+
+#desktop {
+  width: 100vw;
+  height: 100dvh;
+  position: relative;
+  background:
+    radial-gradient(ellipse at 75% 45%, #35b9ed, transparent 40%),
+    linear-gradient(135deg, #0755a5, #087ecb);
+}
+
+#desktop-icons {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 15px;
+  gap: 18px;
+}
+
+.desktop-icon {
+  width: 85px;
+  min-height: 75px;
+  background: transparent;
+  color: white;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.desktop-icon span {
+  font-size: 32px;
+}
+
+.desktop-icon small {
+  font-size: 12px;
+  text-shadow: 1px 1px 3px black;
+}
+
+#taskbar {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 48px;
+  background: rgba(20, 25, 35, 0.94);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+  color: white;
+}
+
+#taskbar button {
+  height: 38px;
+  min-width: 42px;
+  border: 0;
+  color: white;
+  background: transparent;
+  cursor: pointer;
+}
+
+#start-button {
+  font-size: 27px;
+}
+
+#task-search {
+  background: #303844 !important;
+  padding: 0 14px;
+}
+
+#clock {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+#start-menu {
+  position: absolute;
+  bottom: 48px;
+  left: 0;
+  width: 290px;
+  padding: 20px;
+  background: #202a38;
+  color: white;
+  box-shadow: 0 0 20px #0006;
+}
+
+#start-menu h2 {
+  margin-bottom: 15px;
+}
+
+#start-menu button {
+  width: 100%;
+  padding: 13px;
+  margin: 3px 0;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+}
+
+#start-menu button:hover,
+.desktop-icon:hover {
+  background: #ffffff30;
+}
+
+#windows {
+  position: absolute;
+  inset: 0 0 48px;
+  pointer-events: none;
+}
+
+.window {
+  position: absolute;
+  top: 12%;
+  left: 8%;
+  width: 84%;
+  height: 65%;
+  background: #f2f2f2;
+  color: #222;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 8px 30px #0006;
+  pointer-events: auto;
+}
+
+.window-header {
+  height: 42px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  cursor: move;
+}
+
+.window-close {
+  border: 0;
+  background: #e44;
+  color: white;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+
+.window-content {
+  padding: 16px;
+  height: calc(100% - 42px);
+  overflow: auto;
+}
