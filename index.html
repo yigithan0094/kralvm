@@ -2,47 +2,54 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0078d7">
   <title>KralVM Desktop</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <main id="desktop">
+  <main id="desktop" class="mode-auto">
 
-    <section id="desktop-icons">
-      <button class="desktop-icon" data-app="explorer">
+    <section id="desktop-icons" aria-label="Masaüstü Simgeleri">
+      <button type="button" class="desktop-icon" data-app="explorer">
         <span>📁</span>
         <small>Dosya Gezgini</small>
       </button>
 
-      <button class="desktop-icon" data-app="browser">
+      <button type="button" class="desktop-icon" data-app="browser">
         <span>🌐</span>
         <small>İnternet</small>
       </button>
 
-      <button class="desktop-icon" data-app="settings">
+      <button type="button" class="desktop-icon" data-app="settings">
         <span>⚙️</span>
         <small>Ayarlar</small>
       </button>
     </section>
 
-    <section id="windows"></section>
+    <section id="windows" aria-label="Açık Pencereler"></section>
 
-    <nav id="taskbar">
-      <button id="start-button">⊞</button>
-      <button id="task-search">Ara</button>
+    <nav id="taskbar" aria-label="Görev Çubuğu">
+      <button type="button" id="start-button" title="Başlat">⊞</button>
+      <button type="button" id="task-search" title="Ara">Ara</button>
       <div id="taskbar-apps"></div>
+      <button type="button" id="quick-mouse-toggle" title="Sanal Mouse Aç/Kapat">🖱️ Mouse</button>
       <div id="clock">00:00</div>
     </nav>
 
-    <section id="start-menu" hidden>
+    <section id="start-menu" hidden aria-label="Başlat Menüsü">
       <h2>KralVM</h2>
-      <button data-app="explorer">📁 Dosya Gezgini</button>
-      <button data-app="browser">🌐 İnternet</button>
-      <button data-app="settings">⚙️ Ayarlar</button>
+      <button type="button" data-app="explorer">📁 Dosya Gezgini</button>
+      <button type="button" data-app="browser">🌐 İnternet</button>
+      <button type="button" data-app="settings">⚙️ Ayarlar</button>
     </section>
+
+    <!-- Sanal Mouse İmleci (JS ile aktif edilip hareket ettirilir) -->
+    <div id="virtual-cursor" hidden aria-hidden="true">↖</div>
+
+    <!-- Cihazdan Arka Plan Seçmek İçin Gizli Dosya Girdisi -->
+    <input type="file" id="wallpaper-file-input" accept="image/*" hidden>
 
   </main>
 
