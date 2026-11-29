@@ -1,58 +1,96 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0078d7">
   <title>KralVM Desktop</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <main id="desktop" class="mode-auto">
+<main id="desktop">
 
-    <section id="desktop-icons" aria-label="Masaüstü Simgeleri">
-      <button type="button" class="desktop-icon" data-app="explorer">
-        <span>📁</span>
-        <small>Dosya Gezgini</small>
-      </button>
+  <section id="desktop-icons">
+    <button class="desktop-icon" data-app="explorer">
+      <span>📁</span>
+      <small>Dosya Gezgini</small>
+    </button>
 
-      <button type="button" class="desktop-icon" data-app="browser">
-        <span>🌐</span>
-        <small>İnternet</small>
-      </button>
+    <button class="desktop-icon" data-app="browser">
+      <span>🌐</span>
+      <small>Kral Browser</small>
+    </button>
 
-      <button type="button" class="desktop-icon" data-app="settings">
-        <span>⚙️</span>
-        <small>Ayarlar</small>
-      </button>
-    </section>
+    <button class="desktop-icon" data-app="settings">
+      <span>⚙️</span>
+      <small>Ayarlar</small>
+    </button>
+  </section>
 
-    <section id="windows" aria-label="Açık Pencereler"></section>
+  <section id="windows"></section>
 
-    <nav id="taskbar" aria-label="Görev Çubuğu">
-      <button type="button" id="start-button" title="Başlat">⊞</button>
-      <button type="button" id="task-search" title="Ara">Ara</button>
-      <div id="taskbar-apps"></div>
-      <button type="button" id="quick-mouse-toggle" title="Sanal Mouse Aç/Kapat">🖱️ Mouse</button>
-      <div id="clock">00:00</div>
-    </nav>
+  <section id="start-menu" hidden>
+    <header class="start-header">
+      <div class="user-avatar">K</div>
+      <div>
+        <strong>KralVM</strong>
+        <small>Masaüstü ortamı</small>
+      </div>
+    </header>
 
-    <section id="start-menu" hidden aria-label="Başlat Menüsü">
-      <h2>KralVM</h2>
-      <button type="button" data-app="explorer">📁 Dosya Gezgini</button>
-      <button type="button" data-app="browser">🌐 İnternet</button>
-      <button type="button" data-app="settings">⚙️ Ayarlar</button>
-    </section>
+    <div class="start-search">
+      <input id="start-search" placeholder="Uygulama veya ayar ara...">
+    </div>
 
-    <!-- Sanal Mouse İmleci (JS ile aktif edilip hareket ettirilir) -->
-    <div id="virtual-cursor" hidden aria-hidden="true">↖</div>
+    <h3>Sabitleştirilmiş uygulamalar</h3>
 
-    <!-- Cihazdan Arka Plan Seçmek İçin Gizli Dosya Girdisi -->
-    <input type="file" id="wallpaper-file-input" accept="image/*" hidden>
+    <div class="start-apps">
+      <button data-app="explorer">📁<small>Dosyalar</small></button>
+      <button data-app="browser">🌐<small>Browser</small></button>
+      <button data-app="settings">⚙️<small>Ayarlar</small></button>
+    </div>
 
-  </main>
+    <div class="start-footer">
+      <span>KralVM 2.0</span>
+      <button id="restart-button" title="Yenile">⟳</button>
+    </div>
+  </section>
 
-  <script src="script.js"></script>
+  <nav id="taskbar">
+
+    <button id="start-button" title="Başlat">
+      ⊞
+    </button>
+
+    <input id="task-search" placeholder="Ara">
+
+    <div id="taskbar-apps"></div>
+
+    <button id="quick-mouse-toggle" title="Sanal imleç">
+      🖱️
+    </button>
+
+    <div id="clock">00:00</div>
+
+    <button id="show-desktop" title="Masaüstünü göster">
+      ▱
+    </button>
+
+  </nav>
+
+  <div id="virtual-cursor" hidden>↖</div>
+
+  <input
+    type="file"
+    id="wallpaper-file-input"
+    accept="image/*"
+    hidden
+  >
+
+</main>
+
+<script src="script.js"></script>
 </body>
 </html>
