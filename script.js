@@ -1,371 +1,381 @@
+
+const desktop = document.getElementById("desktop");
 const windowsArea = document.getElementById("windows");
-const startMenu = document.getElementById("start-menu");
-const startButton = document.getElementById("start-button");
 const taskbarApps = document.getElementById("taskbar-apps");
-const desktopEl = document.getElementById("desktop");
-const quickMouseToggle = document.getElementById("quick-mouse-toggle");
-const virtualCursor = document.getElementById("virtual-cursor");
-const wallpaperInput = document.getElementById("wallpaper-file-input");
+const startMenu = document.getElementById("start-menu");
 
-const STORAGE_KEY = "kralvm_settings_v1";
+let windowCount = 0;
+let activeWindow = null;
 
-const WALLPAPERS = [
-  { id: "win10-blue", label: "Klasik Mavi", value: "linear-gradient(135deg, #0078d7 0%, #004e8c 100%)" },
-  { id: "dark-slate", label: "Koyu Gece", value: "linear-gradient(135deg, #161b22 0%, #0d1117 100%)" },
-  { id: "aurora-teal", label: "Turkuaz Mor", value: "linear-gradient(135deg, #0f766e 0%, #312e81 100%)" },
-  { id: "sunset-amber", label: "Gün Batımı", value: "linear-gradient(135deg, #c2410c 0%, #7c2d12 100%)" }
+const settings = {
+  wallpaper: localStorage.getItem("kralvm_wallpaper") || "",
+  cursor: false
+};
+
+const wallpapers = [
+  ["Windows Mavi", "linear-gradient(135deg,#0878c9,#172d66)"],
+  ["Gece", "linear-gradient(135deg,#101020,#303050)"],
+  ["Turkuaz", "linear-gradient(135deg,#008b8b,#003f55)"],
+  ["Gün Batımı", "linear-gradient(135deg,#ff9966,#663399)"],
+  ["Mor", "linear-gradient(135deg,#654ea3,#eaafc8)"],
+  ["Siyah", "#101010"]
 ];
 
-const settings = loadSettings();
-let highestZ = 10;
-
-function loadSettings() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    return {
-      virtualMouse: Boolean(saved.virtualMouse),
-      deviceMode: saved.deviceMode || "auto", // "auto" | "desktop" | "mobile"
-      wallpaperType: saved.wallpaperType || "preset", // "preset" | "custom"
-      wallpaperValue: saved.wallpaperValue || WALLPAPERS[0].value
-    };
-  } catch {
-    return {
-      virtualMouse: false,
-      deviceMode: "auto",
-      wallpaperType: "preset",
-      wallpaperValue: WALLPAPERS[0].value
-    };
-  }
+function setWallpaper(value) {
+  desktop.style.background = value;
+  desktop.style.backgroundSize = "cover";
+  desktop.style.backgroundPosition = "center";
+  settings.wallpaper = value;
+  localStorage.setItem("kralvm_wallpaper", value);
 }
 
-function saveSettings() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+if (settings.wallpaper) {
+  setWallpaper(settings.wallpaper);
 }
-
-function applyWallpaper() {
-  if (!desktopEl) return;
-  if (settings.wallpaperType === "custom" && settings.wallpaperValue) {
-    desktopEl.style.backgroundImage = `url("${settings.wallpaperValue}")`;
-    desktopEl.style.backgroundSize = "cover";
-    desktopEl.style.backgroundPosition = "center";
-  } else {
-    desktopEl.style.backgroundImage = settings.wallpaperValue || WALLPAPERS[0].value;
-    desktopEl.style.backgroundSize = "";
-    desktopEl.style.backgroundPosition = "";
-  }
-}
-
-function resolveMode() {
-  if (settings.deviceMode === "mobile" || settings.deviceMode === "desktop") {
-    return settings.deviceMode;
-  }
-  const isTouchOrNarrow = window.matchMedia("(max-width: 768px)").matches || navigator.maxTouchPoints > 0;
-  return isTouchOrNarrow ? "mobile" : "desktop";
-}
-
-function applyDeviceMode() {
-  if (!desktopEl) return;
-  const activeMode = resolveMode();
-  desktopEl.classList.remove("mode-auto", "mode-desktop", "mode-mobile", "is-mobile", "is-desktop");
-  desktopEl.classList.add(`mode-${settings.deviceMode}`, `is-${activeMode}`);
-}
-
-function applyVirtualMouse() {
-  if (!virtualCursor) return;
-  virtualCursor.hidden = !settings.virtualMouse;
-  if (quickMouseToggle) {
-    quickMouseToggle.classList.toggle("active", settings.virtualMouse);
-    quickMouseToggle.setAttribute("aria-pressed", String(settings.virtualMouse));
-  }
-}
-
-function toggleVirtualMouse(forceState) {
-  settings.virtualMouse = typeof forceState === "boolean" ? forceState : !settings.virtualMouse;
-  saveSettings();
-  applyVirtualMouse();
-  refreshOpenSettingsUI();
-}
-
-function setDeviceMode(mode) {
-  settings.deviceMode = mode;
-  saveSettings();
-  applyDeviceMode();
-  refreshOpenSettingsUI();
-}
-
-function setPresetWallpaper(cssValue) {
-  settings.wallpaperType = "preset";
-  settings.wallpaperValue = cssValue;
-  saveSettings();
-  applyWallpaper();
-  refreshOpenSettingsUI();
-}
-
-function refreshOpenSettingsUI() {
-  const settingsWin = windowsArea?.querySelector('[data-app-window="settings"]');
-  if (!settingsWin) return;
-  const body = settingsWin.querySelector(".window-content");
-  if (body) {
-    body.innerHTML = getSettingsHTML();
-  }
-}
-
-function getSettingsHTML() {
-  const activeMode = resolveMode();
-  const presetButtons = WALLPAPERS.map((wp) => {
-    const isSelected = settings.wallpaperType === "preset" && settings.wallpaperValue === wp.value;
-    return `
-      <button type="button" class="wp-chip ${isSelected ? "selected" : ""}" data-preset-wp="${encodeURIComponent(wp.value)}" style="background:${wp.value}">
-        ${wp.label}
-      </button>
-    `;
-  }).join("");
-
-  return `
-    <h2>KralVM Ayarları</h2>
-
-    <section class="setting-group">
-      <h3>🖱️ Sanal Mouse</h3>
-      <p>Mobil ve masaüstü ekranda sanal imleci açıp kapatabilirsin.</p>
-      <button type="button" id="settings-toggle-mouse" class="action-btn">
-        ${settings.virtualMouse ? "Sanal Mouse: AÇIK (Kapat)" : "Sanal Mouse: KAPALI (Aç)"}
-      </button>
-    </section>
-
-    <section class="setting-group">
-      <h3>📱💻 Cihaz & Görünüm Modu</h3>
-      <p>Şu an aktif mod: <strong>${activeMode === "mobile" ? "Mobil / Dokunmatik" : "Bilgisayar / Laptop"}</strong></p>
-      <div class="mode-buttons">
-        <button type="button" class="mode-btn ${settings.deviceMode === "auto" ? "active" : ""}" data-set-mode="auto">Otomatik</button>
-        <button type="button" class="mode-btn ${settings.deviceMode === "desktop" ? "active" : ""}" data-set-mode="desktop">Bilgisayar / Laptop</button>
-        <button type="button" class="mode-btn ${settings.deviceMode === "mobile" ? "active" : ""}" data-set-mode="mobile">Mobil</button>
-      </div>
-    </section>
-
-    <section class="setting-group">
-      <h3>🖼️ Arka Plan Ayarla</h3>
-      <div class="wp-grid">${presetButtons}</div>
-      <button type="button" id="settings-upload-wp" class="action-btn" style="margin-top:10px">
-        📁 Cihazdan Resim Seç
-      </button>
-      <p class="hint-text">ℹ️ KralVM 1.0 • Ayarlar otomatik kaydedilir.</p>
-    </section>
-  `;
-}
-
-if (quickMouseToggle) {
-  quickMouseToggle.addEventListener("click", () => toggleVirtualMouse());
-}
-
-document.addEventListener("pointermove", (event) => {
-  if (!settings.virtualMouse || !virtualCursor || virtualCursor.hidden) return;
-  virtualCursor.style.left = event.clientX + "px";
-  virtualCursor.style.top = event.clientY + "px";
-});
-
-document.addEventListener("pointerdown", (event) => {
-  if (!settings.virtualMouse || !virtualCursor || virtualCursor.hidden) return;
-  virtualCursor.style.left = event.clientX + "px";
-  virtualCursor.style.top = event.clientY + "px";
-  virtualCursor.classList.remove("clicking");
-  void virtualCursor.offsetWidth;
-  virtualCursor.classList.add("clicking");
-});
-
-if (wallpaperInput) {
-  wallpaperInput.addEventListener("change", (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (file.size > 3 * 1024 * 1024) {
-      alert("Lütfen 3 MB'tan küçük bir resim seç kanka.");
-      wallpaperInput.value = "";
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      settings.wallpaperType = "custom";
-      settings.wallpaperValue = String(reader.result);
-      saveSettings();
-      applyWallpaper();
-      refreshOpenSettingsUI();
-    };
-    reader.readAsDataURL(file);
-    wallpaperInput.value = "";
-  });
-}
-
-startButton.addEventListener("click", () => {
-  startMenu.hidden = !startMenu.hidden;
-});
-
-document.addEventListener("click", (event) => {
-  const toggleBtn = event.target.closest("#settings-toggle-mouse");
-  if (toggleBtn) {
-    toggleVirtualMouse();
-    return;
-  }
-
-  const modeBtn = event.target.closest("[data-set-mode]");
-  if (modeBtn) {
-    setDeviceMode(modeBtn.dataset.setMode);
-    return;
-  }
-
-  const presetBtn = event.target.closest("[data-preset-wp]");
-  if (presetBtn) {
-    setPresetWallpaper(decodeURIComponent(presetBtn.dataset.presetWp));
-    return;
-  }
-
-  const uploadWpBtn = event.target.closest("#settings-upload-wp");
-  if (uploadWpBtn && wallpaperInput) {
-    wallpaperInput.click();
-    return;
-  }
-
-  const appButton = event.target.closest("[data-app]");
-  if (appButton) {
-    openApp(appButton.dataset.app);
-    startMenu.hidden = true;
-  }
-});
 
 function openApp(app) {
-  const apps = {
-    explorer: {
-      title: "Dosya Gezgini",
-      content: `
-        <h2>Bu Bilgisayar</h2>
-        <p>📁 Android Dosyaları</p>
-        <p>📁 Belgeler</p>
-        <p>📁 İndirilenler</p>
-        <p>📁 Resimler</p>
-        <p style="margin-top:15px;color:#666">
-          Gerçek dosya erişimi sonraki sürümde eklenecek.
-        </p>
-      `
-    },
+  startMenu.hidden = true;
 
-    browser: {
-      title: "İnternet",
-      content: `
-        <h2>İnternet Tarayıcısı</h2>
-        <p>Gerçek web tarayıcısı entegrasyonu hazırlanıyor.</p>
-        <input id="web-address"
-          placeholder="https://example.com"
-          style="width:100%;padding:12px;margin-top:15px">
-        <button onclick="openWebsite()"
-          style="padding:10px;margin-top:8px">
-          Git
-        </button>
-        <div id="browser-result"></div>
-      `
-    },
+  const existing = document.querySelector(
+    `.window[data-app="${app}"]`
+  );
 
-    settings: {
-      title: "Ayarlar",
-      content: getSettingsHTML()
-    }
+  if (existing) {
+    existing.style.display = "flex";
+    focusWindow(existing);
+    return;
+  }
+
+  const titles = {
+    explorer: "Dosya Gezgini",
+    browser: "Kral Browser",
+    settings: "Ayarlar"
   };
-
-  const selected = apps[app];
-  if (!selected) return;
 
   const win = document.createElement("section");
   win.className = "window";
-  win.dataset.appWindow = app;
-  win.style.zIndex = String(++highestZ);
+  win.dataset.app = app;
+  win.style.zIndex = ++windowCount;
 
   win.innerHTML = `
     <header class="window-header">
-      <strong>${selected.title}</strong>
-      <button type="button" class="window-close">✕</button>
+      <span class="window-title">${titles[app]}</span>
+      <div class="window-controls">
+        <button data-action="minimize">−</button>
+        <button data-action="maximize">□</button>
+        <button class="close" data-action="close">×</button>
+      </div>
     </header>
-    <div class="window-content">${selected.content}</div>
+    <div class="window-content">${getAppContent(app)}</div>
   `;
 
-  win.addEventListener("pointerdown", () => {
-    win.style.zIndex = String(++highestZ);
-  });
-
-  win.querySelector(".window-close").addEventListener("click", () => {
-    win.remove();
-  });
-
   windowsArea.appendChild(win);
+  taskbarApps.insertAdjacentHTML("beforeend", `
+    <button class="task-app" data-task="${app}">
+      ${titles[app]}
+    </button>
+  `);
+
+  focusWindow(win);
   makeDraggable(win);
 }
 
-function openWebsite() {
-  const input = document.getElementById("web-address");
-  if (!input) return;
+function getAppContent(app) {
+  if (app === "settings") {
+    return `
+      <h2>Ayarlar</h2>
+      <p>KralVM masaüstünü kişiselleştir.</p>
 
-  let address = input.value.trim();
+      <div class="setting-group">
+        <h3>Arka plan seç</h3>
+        <div class="wp-grid">
+          ${wallpapers.map((w, i) => `
+            <button class="wp-chip"
+              data-wallpaper="${i}"
+              style="background:${w[1]};color:white">
+              ${w[0]}
+            </button>
+          `).join("")}
+        </div>
+        <button class="action-btn" data-action="custom-wallpaper">
+          Cihazdan fotoğraf seç
+        </button>
+        <button class="wp-chip" data-action="reset-wallpaper">
+          Varsayılana dön
+        </button>
+      </div>
 
-  if (!address) return;
-
-  if (!/^https?:\/\//i.test(address)) {
-    address = "https://" + address;
+      <div class="setting-group">
+        <h3>Sistem</h3>
+        <p>KralVM 2.0</p>
+        <button class="action-btn" data-action="toggle-cursor">
+          Sanal imleci aç/kapat
+        </button>
+      </div>
+    `;
   }
 
-  window.open(address, "_blank", "noopener");
+  if (app === "explorer") {
+    return `
+      <h2>Dosya Gezgini</h2>
+      <p>Bu web sürümü seçtiğin dosyaları açabilir.</p>
+      <div class="setting-group">
+        <h3>Hızlı erişim</h3>
+        <p>📁 Belgeler</p>
+        <p>🖼️ Resimler</p>
+        <p>📥 İndirilenler</p>
+        <p>💾 Cihaz dosyaları</p>
+      </div>
+      <button class="action-btn" data-action="pick-file">
+        Dosya seç
+      </button>
+      <p id="selected-file"></p>
+    `;
+  }
+
+  if (app === "browser") {
+    return `
+      <h2>Kral Browser</h2>
+      <form id="browser-form">
+        <input class="browser-address"
+          id="browser-url"
+          placeholder="https://example.com"
+          value="https://example.com">
+        <button class="action-btn">Git</button>
+      </form>
+      <p>Not: Bazı siteler iframe içinde açılmayı engeller.</p>
+      <iframe class="browser-frame"
+        id="browser-frame"
+        sandbox="allow-forms allow-scripts allow-same-origin allow-popups">
+      </iframe>
+    `;
+  }
+}
+
+document.addEventListener("click", event => {
+  const appButton = event.target.closest("[data-app]");
+  if (appButton) {
+    openApp(appButton.dataset.app);
+    return;
+  }
+
+  const taskButton = event.target.closest("[data-task]");
+  if (taskButton) {
+    const win = document.querySelector(
+      `.window[data-app="${taskButton.dataset.task}"]`
+    );
+    if (win) {
+      win.style.display =
+        win.style.display === "none" ? "flex" : "none";
+      focusWindow(win);
+    }
+    return;
+  }
+
+  const wallpaperButton = event.target.closest("[data-wallpaper]");
+  if (wallpaperButton) {
+    const wallpaper = wallpapers[Number(wallpaperButton.dataset.wallpaper)];
+    if (wallpaper) setWallpaper(wallpaper[1]);
+    return;
+  }
+
+  const action = event.target.closest("[data-action]");
+  if (!action) return;
+
+  const win = action.closest(".window");
+  const command = action.dataset.action;
+
+  if (command === "close" && win) {
+    const app = win.dataset.app;
+    win.remove();
+    document.querySelector(`[data-task="${app}"]`)?.remove();
+  }
+
+  if (command === "minimize" && win) {
+    win.style.display = "none";
+  }
+
+  if (command === "maximize" && win) {
+    win.classList.toggle("maximized");
+  }
+
+  if (command === "custom-wallpaper") {
+    document.getElementById("wallpaper-file-input").click();
+  }
+
+  if (command === "reset-wallpaper") {
+    localStorage.removeItem("kralvm_wallpaper");
+    setWallpaper(wallpapers[0][1]);
+  }
+
+  if (command === "toggle-cursor") {
+    settings.cursor = !settings.cursor;
+    document.getElementById("virtual-cursor").hidden =
+      !settings.cursor;
+  }
+
+  if (command === "pick-file") {
+    document.getElementById("local-file-input").click();
+  }
+});
+
+function focusWindow(win) {
+  activeWindow = win;
+  document.querySelectorAll(".window").forEach(w => {
+    w.style.zIndex = w === win ? ++windowCount : w.style.zIndex;
+  });
 }
 
 function makeDraggable(win) {
   const header = win.querySelector(".window-header");
   let dragging = false;
-  let startX = 0;
-  let startY = 0;
-  let originalX = 0;
-  let originalY = 0;
+  let offsetX = 0;
+  let offsetY = 0;
 
-  header.addEventListener("pointerdown", (event) => {
+  header.addEventListener("pointerdown", event => {
     if (event.target.closest("button")) return;
-    if (desktopEl?.classList.contains("is-mobile")) return;
+    if (win.classList.contains("maximized")) return;
 
     dragging = true;
-    startX = event.clientX;
-    startY = event.clientY;
-
-    const rect = win.getBoundingClientRect();
-    originalX = rect.left;
-    originalY = rect.top;
-
+    offsetX = event.clientX - win.offsetLeft;
+    offsetY = event.clientY - win.offsetTop;
     header.setPointerCapture(event.pointerId);
+    focusWindow(win);
   });
 
-  header.addEventListener("pointermove", (event) => {
+  header.addEventListener("pointermove", event => {
     if (!dragging) return;
-
-    const x = originalX + event.clientX - startX;
-    const y = originalY + event.clientY - startY;
-
-    win.style.left = Math.max(0, x) + "px";
-    win.style.top = Math.max(0, y) + "px";
+    win.style.left = `${event.clientX - offsetX}px`;
+    win.style.top = `${event.clientY - offsetY}px`;
   });
 
   header.addEventListener("pointerup", () => {
     dragging = false;
   });
-
-  header.addEventListener("pointercancel", () => {
-    dragging = false;
-  });
 }
+
+document.getElementById("start-button").addEventListener("click", () => {
+  startMenu.hidden = !startMenu.hidden;
+});
+
+document.getElementById("restart-button").addEventListener("click", () => {
+  location.reload();
+});
+
+document.getElementById("show-desktop").addEventListener("click", () => {
+  document.querySelectorAll(".window").forEach(win => {
+    win.style.display = "none";
+  });
+});
+
+document.getElementById("wallpaper-file-input").addEventListener("change", event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Lütfen bir resim seç.");
+    return;
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    alert("Resim en fazla 2 MB olabilir.");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    setWallpaper(`url("${reader.result}")`);
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("local-file-input").addEventListener("change", event => {
+  const file = event.target.files[0];
+  if (file) {
+    document.getElementById("selected-file").textContent =
+      "Seçilen dosya: " + file.name;
+  }
+});
+
+document.addEventListener("submit", event => {
+  if (event.target.id !== "browser-form") return;
+  event.preventDefault();
+
+  let url = document.getElementById("browser-url").value.trim();
+  if (!url) return;
+
+  if (!/^https?:\/\//i.test(url)) {
+    url = "https://" + url;
+  }
+
+  document.getElementById("browser-frame").src = url;
+});
+
+document.getElementById("task-search").addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    const query = event.target.value.toLowerCase();
+
+    const apps = {
+      dosya: "explorer",
+      browser: "browser",
+      tarayıcı: "browser",
+      ayarlar: "settings"
+    };
+
+    if (apps[query]) openApp(apps[query]);
+  }
+});
+
+document.getElementById("start-search").addEventListener("input", event => {
+  const query = event.target.value.toLowerCase();
+
+  document.querySelectorAll(".start-apps button").forEach(button => {
+    button.hidden = !button.textContent.toLowerCase().includes(query);
+  });
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !startMenu.hidden) {
+    startMenu.hidden = true;
+  }
+
+  if (event.key === "Meta" || (event.ctrlKey && event.key === "Escape")) {
+    event.preventDefault();
+    startMenu.hidden = !startMenu.hidden;
+  }
+
+  if (event.altKey && event.key === "F4" && activeWindow) {
+    activeWindow.querySelector('[data-action="close"]')?.click();
+  }
+
+  if (event.metaKey && event.key.toLowerCase() === "e") {
+    openApp("explorer");
+  }
+});
+
+document.addEventListener("pointermove", event => {
+  const cursor = document.getElementById("virtual-cursor");
+  if (!cursor.hidden) {
+    cursor.style.left = event.clientX + "px";
+    cursor.style.top = event.clientY + "px";
+  }
+});
 
 function updateClock() {
-  const clockEl = document.getElementById("clock");
-  if (!clockEl) return;
-  clockEl.textContent = new Date().toLocaleTimeString("tr-TR", {
-    hour: "2-digit",
-    minute: "2-digit"
-  });
+  document.getElementById("clock").textContent =
+    new Date().toLocaleTimeString("tr-TR", {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
 }
 
-window.addEventListener("resize", applyDeviceMode);
-
-applyWallpaper();
-applyDeviceMode();
-applyVirtualMouse();
 updateClock();
 setInterval(updateClock, 1000);
+
+// Dosya seçme girişleri
+const wallpaperInput = document.getElementById("wallpaper-file-input");
+const fileInput = document.createElement("input");
+fileInput.type = "file";
+fileInput.id = "local-file-input";
+fileInput.hidden = true;
+document.body.appendChild(fileInput);
